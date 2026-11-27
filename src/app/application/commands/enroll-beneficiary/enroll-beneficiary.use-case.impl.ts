@@ -1,5 +1,3 @@
-import { randomUUID } from 'crypto';
-
 import { BeneficiaryRepository } from '../../../domain/ports/beneficiary.repository';
 
 import { BeneficiaryEnrollmentMapper } from '../../mappers/beneficiary-enrollment.mapper';
@@ -19,7 +17,7 @@ export class EnrollBeneficiaryUseCaseImpl
     command: EnrollBeneficiaryCommand
   ): Promise<EnrollBeneficiaryResult> {
 
-    const beneficiaryId = randomUUID();
+    const beneficiaryId = crypto.randomUUID();
 
     const beneficiary =
       BeneficiaryEnrollmentMapper.toDomain(
