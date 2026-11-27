@@ -1,0 +1,67 @@
+<cdk-virtual-scroll-viewport
+  class="border rounded"
+  itemSize="52"
+  style="height: 600px;"
+  role="table"
+  aria-label="Movimientos de cuenta">
+
+  <table
+    class="table table-striped table-hover mb-0">
+
+    <thead class="table-light sticky-top">
+    <tr>
+      <th scope="col">
+        Fecha contable
+      </th>
+
+      <th scope="col">
+        Descripción
+      </th>
+
+      <th scope="col">
+        Referencia
+      </th>
+
+      <th
+        scope="col"
+        class="text-end">
+        Valor
+      </th>
+    </tr>
+    </thead>
+
+    <tbody>
+
+    <tr
+      *cdkVirtualFor="
+          let movement of movements();
+          trackBy: trackByMovementId
+        "
+    >
+      <td>
+        {{ movement.accountingDate | date:'yyyy-MM-dd' }}
+      </td>
+
+      <td>
+        {{ movement.description }}
+      </td>
+
+      <td>
+        {{ movement.reference }}
+      </td>
+
+      <td
+        class="text-end"
+        [class.text-success]="movement.entryType === 'CREDIT'"
+        [class.text-danger]="movement.entryType === 'DEBIT'">
+
+        {{ signedAmount(movement) | number:'1.2-2' }}
+
+      </td>
+    </tr>
+
+    </tbody>
+
+  </table>
+
+</cdk-virtual-scroll-viewport>

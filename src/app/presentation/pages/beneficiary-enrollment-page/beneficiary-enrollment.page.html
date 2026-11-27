@@ -1,0 +1,299 @@
+<app-session-banner
+
+  [expired]="sessionStore.expired()"
+
+  [extending]="sessionStore.extending()"
+
+  [inactivitySeconds]="
+    sessionStore.inactivityRemaining()
+  "
+
+  [absoluteSeconds]="
+    sessionStore.absoluteRemaining()
+  "
+
+  (extendSession)="
+    sessionStore.extend()
+  ">
+
+</app-session-banner>
+<div class="container py-4">
+
+  <h1 class="h3 mb-4">
+    Inscripción de beneficiario
+  </h1>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate>
+
+    <div class="row g-3">
+
+      <div class="col-md-3">
+
+        <label
+          for="documentType"
+          class="form-label">
+
+          Tipo de documento
+
+        </label>
+
+        <select
+          id="documentType"
+          class="form-select"
+          formControlName="documentType">
+
+          <option value="CC">
+            CC
+          </option>
+
+          <option value="CE">
+            CE
+          </option>
+
+          <option value="NIT">
+            NIT
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="col-md-3">
+
+        <label
+          for="documentNumber"
+          class="form-label">
+
+          Número de documento
+
+        </label>
+
+        <input
+          id="documentNumber"
+          class="form-control"
+          formControlName="documentNumber"
+          aria-describedby="documentNumberError" />
+
+        @if (
+          form.controls.documentNumber.touched &&
+          form.controls.documentNumber.invalid
+          ) {
+
+          <div
+            id="documentNumberError"
+            class="text-danger mt-1"
+            aria-live="polite">
+
+            Ingrese un número de documento válido.
+
+          </div>
+
+        }
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label
+          for="holderName"
+          class="form-label">
+
+          Nombre del titular
+
+        </label>
+
+        <input
+          id="holderName"
+          class="form-control"
+          formControlName="holderName" />
+
+      </div>
+
+      <div class="col-md-4">
+
+        <label
+          for="bankCode"
+          class="form-label">
+
+          Entidad bancaria
+
+        </label>
+
+        <select
+          id="bankCode"
+          formControlName="bankCode"
+          class="form-select">
+
+          <option value="">
+            Seleccione
+          </option>
+
+          @for (
+            bank of banks;
+            track bank.code
+            ) {
+
+            <option
+              [value]="bank.code">
+
+              {{ bank.code }}
+              -
+              {{ bank.name }}
+
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+      <div class="col-md-4">
+
+        <label
+          for="accountType"
+          class="form-label">
+
+          Tipo de cuenta
+
+        </label>
+
+        <select
+          id="accountType"
+          class="form-select"
+          formControlName="accountType">
+
+          <option value="SAVINGS">
+            Ahorros
+          </option>
+
+          <option value="CHECKING">
+            Corriente
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="col-md-4">
+
+        <label
+          for="accountNumber"
+          class="form-label">
+
+          Número de cuenta
+
+        </label>
+
+        <input
+          id="accountNumber"
+          class="form-control"
+          formControlName="accountNumber" />
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label
+          for="alias"
+          class="form-label">
+
+          Alias
+
+        </label>
+
+        <input
+          id="alias"
+          class="form-control"
+          formControlName="alias" />
+
+      </div>
+
+      <div class="col-md-6">
+
+        <label
+          for="dynamicCode"
+          class="form-label">
+
+          Clave dinámica
+
+        </label>
+
+        <input
+          id="dynamicCode"
+          class="form-control"
+          formControlName="dynamicCode"
+          autocomplete="off" />
+
+      </div>
+
+    </div>
+
+    @if (store.remainingAttempts() !== null) {
+
+      <div
+        class="alert alert-warning mt-4"
+        role="alert"
+        aria-live="assertive">
+
+        Intentos restantes:
+        <strong>
+          {{ store.remainingAttempts() }}
+        </strong>
+
+      </div>
+
+    }
+
+    @if (store.error()) {
+
+      <div
+        class="alert alert-danger mt-4"
+        role="alert"
+        aria-live="assertive">
+
+        {{ store.error()?.message }}
+
+      </div>
+
+    }
+
+    @if (store.success()) {
+
+      <div
+        class="alert alert-success mt-4"
+        role="status"
+        aria-live="polite">
+
+        Beneficiario inscrito correctamente.
+
+      </div>
+
+    }
+
+    <button
+      type="submit"
+      class="btn btn-primary mt-4"
+      [disabled]="
+        form.invalid ||
+        store.loading()
+      ">
+
+      @if (store.loading()) {
+
+        Guardando...
+
+      } @else {
+
+        Inscribir beneficiario
+
+      }
+
+    </button>
+
+  </form>
+
+</div>

@@ -4,5 +4,5 @@ import { routes } from './app.routes';
 import {applicationProviders} from './infrastructure/providers/application.providers';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes), applicationProviders],
+  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes), ...applicationProviders],
 };

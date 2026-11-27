@@ -1,0 +1,65 @@
+@if (expired()) {
+
+  <section
+    class="alert alert-danger"
+    role="alert"
+    aria-live="assertive">
+
+    <strong>
+
+      La sesión ha finalizado.
+
+    </strong>
+
+    <div>
+
+      Debe iniciar sesión nuevamente.
+
+    </div>
+
+  </section>
+
+}
+
+@if (showWarning()) {
+
+  <section
+    class="alert alert-warning"
+    role="status"
+    aria-live="polite">
+
+    <div class="mb-2">
+
+      La sesión expirará en
+
+      <strong>
+
+        {{ inactivitySeconds() }}
+
+      </strong>
+
+      segundos.
+
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-warning"
+      (click)="requestExtension()"
+      [disabled]="extending()">
+
+      @if (extending()) {
+
+        Extendiendo...
+
+      } @else {
+
+        Mantener sesión activa
+
+      }
+
+    </button>
+
+  </section>
+
+}

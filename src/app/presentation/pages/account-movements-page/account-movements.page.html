@@ -1,0 +1,163 @@
+<app-session-banner
+
+  [expired]="sessionStore.expired()"
+
+  [extending]="sessionStore.extending()"
+
+  [inactivitySeconds]="
+    sessionStore.inactivityRemaining()
+  "
+
+  [absoluteSeconds]="
+    sessionStore.absoluteRemaining()
+  "
+
+  (extendSession)="
+    sessionStore.extend()
+  ">
+
+</app-session-banner>
+
+<div class="container py-4">
+
+  <header class="mb-4">
+
+    <h1 class="h3">
+      Movimientos de la cuenta
+    </h1>
+
+    <p class="mb-1">
+      Cuenta:
+      <strong>
+        {{ accountNumber }}
+      </strong>
+    </p>
+
+    <p class="mb-0">
+      Mes consultado:
+      <strong>
+        {{ monthLabel }}
+      </strong>
+    </p>
+
+  </header>
+
+  <div class="mb-4">
+
+    <label
+      for="searchText"
+      class="form-label">
+
+      Buscar por descripción o referencia
+
+    </label>
+
+    <input
+      id="searchText"
+      type="text"
+      class="form-control"
+      formControlName="searchText"
+      [formGroup]="searchForm"
+      aria-label="Buscar movimiento">
+
+  </div>
+
+  @if (store.loading()) {
+
+    <div
+      class="alert alert-info"
+      role="status"
+      aria-live="polite">
+
+      Cargando movimientos...
+
+    </div>
+
+  }
+
+  @if (store.error()) {
+
+    <div
+      class="alert alert-danger"
+      role="alert"
+      aria-live="assertive">
+
+      <h2 class="h6">
+        No fue posible consultar los movimientos
+      </h2>
+
+      <p>
+        {{ store.error()?.message }}
+      </p>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="retry()">
+
+        Reintentar
+
+      </button>
+
+    </div>
+
+  }
+
+  @if (store.emptyMonth()) {
+
+    <div
+      class="alert alert-secondary"
+      role="status"
+      aria-live="polite">
+
+      No existen movimientos para el mes consultado.
+
+    </div>
+
+  }
+
+  @if (store.emptySearch()) {
+
+    <div
+      class="alert alert-warning"
+      role="status"
+      aria-live="polite">
+
+      La búsqueda no encontró resultados.
+
+    </div>
+
+  }
+
+  @if (store.hasResults()) {
+
+    <div class="mb-3">
+
+      <strong>
+        Total visible:
+      </strong>
+
+      {{ store.total() }}
+
+    </div>
+
+    <app-account-movements-table
+      [movements]="store.movements()">
+    </app-account-movements-table>
+
+    @if (store.cursor()) {
+
+      <button
+        class="btn btn-outline-primary mt-3"
+        type="button"
+        (click)="loadMore()">
+
+        Cargar más registros
+
+      </button>
+
+    }
+
+  }
+
+</div>

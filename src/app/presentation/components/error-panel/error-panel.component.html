@@ -1,0 +1,74 @@
+<section
+  class="alert alert-danger"
+  role="alert"
+  aria-live="assertive"
+  tabindex="-1">
+
+  <h2 class="h5 mb-3">
+    Ocurrió un error
+  </h2>
+
+  <p class="mb-3">
+    {{ error().message }}
+  </p>
+
+  @switch (error().suggestedAction) {
+
+    @case ('RETRY') {
+
+      <button
+        type="button"
+        class="btn btn-danger"
+        (click)="onRetry()">
+
+        Reintentar
+
+      </button>
+
+    }
+
+    @case ('WAIT_ACCOUNTING_CLOSE') {
+
+      <p class="mb-0">
+
+        El cierre contable está en curso.
+
+      </p>
+
+      <p class="mb-0">
+
+        Intente nuevamente más tarde.
+
+      </p>
+
+    }
+
+    @case ('LOGIN_AGAIN') {
+
+      <p class="mb-0">
+
+        La sesión ha finalizado.
+
+      </p>
+
+      <p class="mb-0">
+
+        Debe autenticarse nuevamente.
+
+      </p>
+
+    }
+
+    @case ('FIX_DATA') {
+
+      <p class="mb-0">
+
+        Revise la información ingresada.
+
+      </p>
+
+    }
+
+  }
+
+</section>
