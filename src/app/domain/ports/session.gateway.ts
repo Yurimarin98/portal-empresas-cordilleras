@@ -1,3 +1,3 @@
 export interface SessionGateway {
-  extendSession(): Promise<void>;
+  extendSession(): Promise<number>;
 }
