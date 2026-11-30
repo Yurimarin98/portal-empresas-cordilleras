@@ -21,6 +21,25 @@
 
 }
 
+@if (error()) {
+
+  <div
+    class="alert alert-danger"
+    role="alert"
+    aria-live="assertive">
+
+    <h2 class="h6">
+      No se pudo extender la sesión
+    </h2>
+
+    <p>
+      {{ error()?.message }}
+    </p>
+
+  </div>
+
+}
+
 @if (showWarning()) {
 
   <section

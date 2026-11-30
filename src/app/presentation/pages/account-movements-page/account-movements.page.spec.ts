@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+ import { TestBed } from '@angular/core/testing';
 
 import { signal } from '@angular/core';
 
@@ -6,6 +6,8 @@ import {
   AccountMovementsPage
 }
   from './account-movements.page';
+ import {AccountMovementsStore} from '../../state/account-movements.store';
+ import {SessionStore} from '../../state/session.store';
 
 describe(
   'AccountMovementsPage',
@@ -33,11 +35,32 @@ describe(
       hasResults:
         signal(false),
 
-      emptyMonth:
-        signal(false),
-
       emptySearch:
         signal(false)
+    };
+
+
+
+    const sessionStoreMock = {
+      expired: signal(false),
+
+      inactivityRemaining:
+        signal(null),
+
+      absoluteRemaining:
+        signal(false),
+
+      extending:
+        signal(false),
+
+      shouldWarn:
+        signal(false),
+
+      extend:
+        jest.fn(),
+
+      logout:
+        jest.fn()
     };
 
     beforeEach(
@@ -50,9 +73,10 @@ describe(
 
           providers: [
             {
-              provide: 'AccountMovementsStore',
-              useValue:
-              storeMock
+              provide: AccountMovementsStore, useValue: storeMock
+            },
+            {
+              provide: SessionStore, useValue: sessionStoreMock
             }
           ]
         }).compileComponents();

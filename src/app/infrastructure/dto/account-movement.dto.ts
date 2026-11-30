@@ -1,17 +1,17 @@
 export interface AccountMovementDto {
   readonly id: string;
 
-  readonly accountingDate: string;
+  readonly fechaContable: string;
 
-  readonly timestampUtc: string;
+  readonly fechaHora: string;
 
-  readonly description: string;
+  readonly descripcion: string;
 
-  readonly reference: string;
+  readonly referencia: string;
 
-  readonly entryType:
-    | 'CREDIT'
-    | 'DEBIT';
+  readonly naturaleza:
+    | 'C'
+    | 'D';
 
-  readonly amount: number;
+  readonly monto: string;
 }

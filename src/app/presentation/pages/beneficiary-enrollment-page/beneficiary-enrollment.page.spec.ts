@@ -13,6 +13,8 @@ import {
   BeneficiaryEnrollmentPage
 }
   from './beneficiary-enrollment.page';
+import {BeneficiaryEnrollmentStore} from '../../state/beneficiary-enrollment.store';
+import {SessionStore} from '../../state/session.store';
 
 describe(
   'BeneficiaryEnrollmentPage',
@@ -24,7 +26,6 @@ describe(
       >;
 
     const storeMock = {
-
       draft:
         signal({
           documentType: 'CC',
@@ -56,6 +57,31 @@ describe(
         jest.fn()
     };
 
+    const sessionStoreMock = {
+      expired: signal(false),
+
+      inactivityRemaining:
+        signal(null),
+
+      absoluteRemaining:
+        signal(false),
+
+      extending:
+        signal(false),
+
+      shouldWarn:
+        signal(false),
+
+      error:
+      signal(null),
+
+      extend:
+        jest.fn(),
+
+      logout:
+        jest.fn()
+    };
+
     beforeEach(
       async () => {
 
@@ -65,10 +91,10 @@ describe(
           ],
           providers: [
             {
-              provide:
-                'BeneficiaryEnrollmentStore',
-              useValue:
-              storeMock
+              provide: BeneficiaryEnrollmentStore, useValue: storeMock
+            },
+            {
+              provide: SessionStore, useValue: sessionStoreMock
             }
           ]
         }).compileComponents();

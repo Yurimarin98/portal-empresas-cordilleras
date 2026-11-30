@@ -26,5 +26,5 @@ export const DEFAULT_SCENARIOS:
 
   absoluteSessionLimit: false,
 
-  rateLimitExceeded: false
+  rateLimitExceeded: true
 };

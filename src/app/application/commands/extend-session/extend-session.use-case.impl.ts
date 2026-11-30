@@ -2,9 +2,11 @@ import { SessionGateway } from '../../../domain/ports/session.gateway';
 
 import { ExtendSessionCommand } from './extend-session.command';
 
-import { ExtendSessionResult } from './extend-session.result';
-
 import { ExtendSessionUseCase } from './extend-session.use-case.port';
+import {err, ok, Result} from '../../types/result.type';
+import {AppError} from '../../errors/app-error';
+import {ExtendSessionData} from './extend-session.data';
+import {AppErrorMapper} from '../../mappers/app-error.mapper';
 
 export class ExtendSessionUseCaseImpl
   implements ExtendSessionUseCase {
@@ -15,13 +17,15 @@ export class ExtendSessionUseCaseImpl
 
   async execute(
     _: ExtendSessionCommand
-  ): Promise<ExtendSessionResult> {
+  ): Promise<Result<ExtendSessionData, AppError>> {
 
-    const inactivityRemainingSeconds =
-      await this.sessionGateway.extendSession();
+    try {
+      const inactivityRemainingSeconds =
+        await this.sessionGateway.extendSession();
 
-    return {
-      inactivityRemainingSeconds
-    };
+      return ok({inactivityRemainingSeconds})
+    } catch (error: unknown) {
+      return err(AppErrorMapper.toAppError(error))
+    }
   }
 }

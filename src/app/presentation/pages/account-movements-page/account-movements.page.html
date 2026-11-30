@@ -41,7 +41,8 @@
     </p>
 
   </header>
-
+  <form
+    [formGroup]="searchForm">
   <div class="mb-4">
 
     <label
@@ -57,10 +58,9 @@
       type="text"
       class="form-control"
       formControlName="searchText"
-      [formGroup]="searchForm"
       aria-label="Buscar movimiento">
-
   </div>
+  </form>
 
   @if (store.loading()) {
 

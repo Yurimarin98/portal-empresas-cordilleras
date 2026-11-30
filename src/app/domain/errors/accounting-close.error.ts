@@ -1,10 +1,13 @@
-import { DomainError } from './domain.error';
+import {DomainError} from './domain.error';
 
 export class AccountingCloseError extends DomainError {
-  constructor() {
+  constructor(
+    private readonly retryAfterSeconds: number
+  ) {
     super(
-      'ACCOUNTING_CLOSE',
-      'Operation not available due to accounting close'
+      'CORE_EN_CIERRE',
+      `Operación no disponible debido al cierre contable. Intente en ${retryAfterSeconds} segundos.`,
+      {retryAfterSeconds}
     );
   }
 }

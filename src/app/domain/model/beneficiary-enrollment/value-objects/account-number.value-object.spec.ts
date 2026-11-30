@@ -2,14 +2,14 @@ import { AccountNumberValueObject } from './account-number.value-object';
 import { InvalidEnrollmentDataError } from '../../../errors/invalid-enrollment-data.error';
 
 describe('AccountNumberValueObject', () => {
-  it('should accept 10 digits', () => {
+  it('should accept 11 digits', () => {
     const account =
       AccountNumberValueObject.create(
-        '0001234567'
+        '00012345678'
       );
 
     expect(account.getValue())
-      .toBe('0001234567');
+      .toBe('00012345678');
   });
 
   it('should reject less than 11 digits', () => {

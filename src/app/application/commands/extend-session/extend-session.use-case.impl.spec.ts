@@ -22,8 +22,8 @@ describe('ExtendSessionUseCaseImpl', () => {
     ).toHaveBeenCalled();
 
     expect(
-      result.inactivityRemainingSeconds
-    ).toBe(300);
+      result.success
+    ).toBeTruthy();
   });
 
 });

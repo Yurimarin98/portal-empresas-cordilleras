@@ -5,10 +5,10 @@ describe('InvalidDynamicCodeError', () => {
     const error =
       new InvalidDynamicCodeError(2);
 
-    expect(error.remainingAttempts)
+    expect(error.details.remainingAttempts)
       .toBe(2);
 
     expect(error.code)
-      .toBe('INVALID_DYNAMIC_CODE');
+      .toBe('CLAVE_DINAMICA_INVALIDA');
   });
 });

@@ -3,10 +3,10 @@ import {
   Component,
   computed,
   input,
-  output
+  output, signal
 } from '@angular/core';
 
-import { CommonModule }
+import {CommonModule}
   from '@angular/common';
 
 @Component({
@@ -38,12 +38,17 @@ export class SessionBannerComponent {
   readonly extending =
     input.required<boolean>();
 
+  readonly error =
+    input<any>(null);
+
   readonly extendSession =
     output<void>();
 
   readonly showWarning =
     computed(
       () =>
+        !this.error()
+        &&
         this.inactivitySeconds() <= 60
         &&
         !this.expired()

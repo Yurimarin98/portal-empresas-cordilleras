@@ -8,16 +8,10 @@ import {
   useCaseProviders
 } from './use-case.providers';
 
-import {
-  presentationProviders
-} from '../../presentation/presentation.providers';
-
 export const applicationProviders:
   ReadonlyArray<Provider> = [
 
   ...infrastructureProviders,
 
-  ...useCaseProviders,
-
-  ...presentationProviders
+  ...useCaseProviders
 ];

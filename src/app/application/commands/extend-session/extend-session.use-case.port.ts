@@ -1,8 +1,10 @@
 import { ExtendSessionCommand } from './extend-session.command';
-import { ExtendSessionResult } from './extend-session.result';
+import {Result} from '../../types/result.type';
+import {AppError} from '../../errors/app-error';
+import {ExtendSessionData} from './extend-session.data';
 
 export interface ExtendSessionUseCase {
   execute(
     command: ExtendSessionCommand
-  ): Promise<ExtendSessionResult>;
+  ): Promise<Result<ExtendSessionData, AppError>>;
 }

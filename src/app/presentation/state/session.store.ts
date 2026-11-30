@@ -1,11 +1,11 @@
 import {
   Injectable,
   computed,
-  signal
+  signal, inject
 }
   from '@angular/core';
 
-import { timer } from 'rxjs';
+import {defer, timer, from} from 'rxjs';
 
 import {
   ExtendSessionUseCase
@@ -16,9 +16,19 @@ import {
   ExtendSessionCommand
 }
   from '../../application/commands/extend-session/extend-session.command';
+import {EXTEND_SESSION_USE_CASE} from '../../infrastructure/tokens/use-case.tokens';
+import {PresentationErrorMapper} from '../mappers/presentation-error.mapper';
 
-@Injectable()
+
+@Injectable({
+  providedIn: 'root',
+})
 export class SessionStore {
+
+  private readonly useCase =
+    inject<ExtendSessionUseCase>(
+      EXTEND_SESSION_USE_CASE,
+    );
 
   private readonly inactivitySeconds =
     signal(300);
@@ -32,8 +42,14 @@ export class SessionStore {
   private readonly extendingSignal =
     signal(false);
 
+  private readonly errorSignal =
+    signal<any>(null);
+
   readonly expired =
     this.expiredSignal.asReadonly();
+
+  readonly error =
+    this.errorSignal.asReadonly();
 
   readonly inactivityRemaining =
     this.inactivitySeconds.asReadonly();
@@ -51,8 +67,6 @@ export class SessionStore {
     );
 
   constructor(
-    private readonly useCase:
-    ExtendSessionUseCase
   ) {
 
     this.startTimers();
@@ -71,10 +85,10 @@ export class SessionStore {
       true
     );
 
-    this.useCase
+    defer(() => from( this.useCase
       .execute(
         new ExtendSessionCommand()
-      )
+      )))
       .subscribe(result => {
 
         this.extendingSignal.set(
@@ -84,13 +98,19 @@ export class SessionStore {
         if (
           !result.success
         ) {
+          this.errorSignal.set(
+            PresentationErrorMapper
+              .toStoreError(
+                result.error
+              )
+          );
+
           return;
         }
 
         this.inactivitySeconds
           .set(
-            result.data
-              .inactivityRemainingSeconds
+            result.data.inactivityRemainingSeconds
           );
 
       });
@@ -108,9 +128,7 @@ export class SessionStore {
 
   private tick(): void {
 
-    if (
-      this.expired()
-    ) {
+    if ( this.expired()) {
       return;
     }
 

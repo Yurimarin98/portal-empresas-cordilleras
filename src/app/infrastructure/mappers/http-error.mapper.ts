@@ -1,12 +1,12 @@
-import { AccountingCloseError } from '../../domain/errors/accounting-close.error';
-import { DuplicateBeneficiaryError } from '../../domain/errors/duplicate-beneficiary.error';
-import { InvalidDynamicCodeError } from '../../domain/errors/invalid-dynamic-code.error';
-import { InvalidEnrollmentDataError } from '../../domain/errors/invalid-enrollment-data.error';
-import { RateLimitExceededError } from '../../domain/errors/rate-limit-exceeded.error';
-import { SessionAbsoluteLimitError } from '../../domain/errors/session-absolute-limit.error';
-import { SessionExpiredError } from '../../domain/errors/session-expired.error';
+import {AccountingCloseError} from '../../domain/errors/accounting-close.error';
+import {DuplicateBeneficiaryError} from '../../domain/errors/duplicate-beneficiary.error';
+import {InvalidDynamicCodeError} from '../../domain/errors/invalid-dynamic-code.error';
+import {InvalidEnrollmentDataError} from '../../domain/errors/invalid-enrollment-data.error';
+import {RateLimitExceededError} from '../../domain/errors/rate-limit-exceeded.error';
+import {SessionAbsoluteLimitError} from '../../domain/errors/session-absolute-limit.error';
+import {SessionExpiredError} from '../../domain/errors/session-expired.error';
 
-import { ApiErrorDto } from '../dto/api-error.dto';
+import {ApiErrorDto} from '../dto/api-error.dto';
 
 export class HttpErrorMapper {
 
@@ -41,7 +41,7 @@ export class HttpErrorMapper {
         );
 
       case 503:
-        return new AccountingCloseError();
+        return new AccountingCloseError(error.retryAfterSeconds ?? 60);
 
       default:
         return new InvalidEnrollmentDataError(

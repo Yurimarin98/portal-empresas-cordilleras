@@ -2,41 +2,41 @@ export const BANK_OPTIONS = [
 
   {
     code: '0101',
-    name: 'Bank Alpha'
+    name: 'Banco Cordillera'
   },
 
   {
     code: '0102',
-    name: 'Bank Beta'
+    name: 'Banco del Valle Alto'
   },
 
   {
     code: '0103',
-    name: 'Bank Gamma'
+    name: 'Banco Llanero'
   },
 
   {
     code: '0104',
-    name: 'Bank Delta'
+    name: 'Banco Pacífico Unido'
   },
 
   {
     code: '0105',
-    name: 'Bank Sigma'
+    name: 'Cooperativa Financiera Andes'
   },
 
   {
     code: '0106',
-    name: 'Bank Nova'
+    name: 'Banco Caribe Mar'
   },
 
   {
     code: '0107',
-    name: 'Bank Prime'
+    name: 'Banco Agrario del Sur'
   },
 
   {
     code: '0108',
-    name: 'Bank Capital'
+    name: 'Banco Digital Nube'
   }
 ] as const;

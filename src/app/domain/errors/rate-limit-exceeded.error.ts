@@ -1,12 +1,13 @@
-import { DomainError } from './domain.error';
+import {DomainError} from './domain.error';
 
 export class RateLimitExceededError extends DomainError {
   constructor(
-    public readonly retryAfterSeconds: number
+    private readonly retryAfterSeconds: number
   ) {
     super(
-      'RATE_LIMIT_EXCEEDED',
-      'Too many requests'
+      'LIMITE_FRECUENCIA_SUPERADO',
+      'Demasiadas solicitudes. Inicie sesión nuevamente',
+      {retryAfterSeconds}
     );
   }
 }

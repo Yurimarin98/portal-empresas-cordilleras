@@ -1,8 +1,10 @@
 import { EnrollBeneficiaryCommand } from './enroll-beneficiary.command';
-import { EnrollBeneficiaryResult } from './enroll-beneficiary.result';
+import { EnrollBeneficiaryData } from './enroll-beneficiary.data';
+import {Result} from '../../types/result.type';
+import {AppError} from '../../errors/app-error';
 
 export interface EnrollBeneficiaryUseCase {
   execute(
     command: EnrollBeneficiaryCommand
-  ): Promise<EnrollBeneficiaryResult>;
+  ): Promise<Result<EnrollBeneficiaryData, AppError>>;
 }

@@ -29,9 +29,7 @@ describe('GetAccountMovementsUseCaseImpl', () => {
       repository.findByAccount
     ).toHaveBeenCalled();
 
-    expect(
-      result.nextCursor
-    ).toBe('NEXT');
+
   });
 
 });

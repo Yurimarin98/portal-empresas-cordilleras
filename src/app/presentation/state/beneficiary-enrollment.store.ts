@@ -1,18 +1,21 @@
 import {
   Injectable,
   computed,
-  signal
+  signal, inject
 }
   from '@angular/core';
 
-import { EnrollBeneficiaryUseCase }
+import {EnrollBeneficiaryUseCase}
   from '../../application/commands/enroll-beneficiary/enroll-beneficiary.use-case.port';
 
-import { EnrollBeneficiaryCommand }
+import {EnrollBeneficiaryCommand}
   from '../../application/commands/enroll-beneficiary/enroll-beneficiary.command';
 
-import { PresentationErrorMapper }
+import {PresentationErrorMapper}
   from '../mappers/presentation-error.mapper';
+import {defer, from} from 'rxjs';
+import {ExtendSessionUseCase} from '../../application/commands/extend-session/extend-session.use-case.port';
+import {ENROLL_BENEFICIARY_USE_CASE, EXTEND_SESSION_USE_CASE} from '../../infrastructure/tokens/use-case.tokens';
 
 export interface BeneficiaryDraft {
 
@@ -36,8 +39,16 @@ export interface BeneficiaryDraft {
   dynamicCode: string;
 }
 
-@Injectable()
+
+@Injectable({
+  providedIn: 'root',
+})
 export class BeneficiaryEnrollmentStore {
+
+  private readonly useCase =
+    inject<EnrollBeneficiaryUseCase>(
+      ENROLL_BENEFICIARY_USE_CASE,
+    );
 
   private readonly draftSignal =
     signal<BeneficiaryDraft>({
@@ -86,11 +97,6 @@ export class BeneficiaryEnrollmentStore {
         !this.loading()
     );
 
-  constructor(
-    private readonly useCase:
-    EnrollBeneficiaryUseCase
-  ) {}
-
   updateDraft(
     partial:
     Partial<BeneficiaryDraft>
@@ -105,19 +111,15 @@ export class BeneficiaryEnrollmentStore {
 
   }
 
-  submit(): void {
-
+  submit(command: EnrollBeneficiaryCommand): void {
     this.loadingSignal.set(
       true
     );
 
-    const command =
-      new EnrollBeneficiaryCommand({
-        ...this.draft()
-      });
-
-    this.useCase
+    defer(() => from(this.useCase
       .execute(command)
+    ))
+
       .subscribe(result => {
 
         this.loadingSignal.set(

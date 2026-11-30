@@ -3,6 +3,7 @@ import { EnrollBeneficiaryCommand }
 
 import { BeneficiaryFormModel }
   from '../pages/beneficiary-enrollment-page/beneficiary-form.model';
+import {DocumentType} from '../../domain/model/beneficiary-enrollment/types/document-type.type';
 
 export class BeneficiaryFormMapper {
 
@@ -12,7 +13,7 @@ export class BeneficiaryFormMapper {
 
     return new EnrollBeneficiaryCommand({
       documentType:
-      form.documentType,
+      form.documentType as DocumentType,
 
       documentNumber:
       form.documentNumber,

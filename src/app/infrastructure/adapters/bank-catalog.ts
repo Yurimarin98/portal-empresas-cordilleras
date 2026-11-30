@@ -1,13 +1,42 @@
 export const BANK_CATALOG = [
 
-  { code: '0101', name: 'Bank Alpha' },
-  { code: '0102', name: 'Bank Beta' },
-  { code: '0103', name: 'Bank Gamma' },
-  { code: '0104', name: 'Bank Delta' },
+  {
+    code: '0101',
+    name: 'Banco Cordillera'
+  },
 
-  { code: '0105', name: 'Bank Sigma' },
-  { code: '0106', name: 'Bank Nova' },
-  { code: '0107', name: 'Bank Prime' },
-  { code: '0108', name: 'Bank Capital' }
+  {
+    code: '0102',
+    name: 'Banco del Valle Alto'
+  },
 
+  {
+    code: '0103',
+    name: 'Banco Llanero'
+  },
+
+  {
+    code: '0104',
+    name: 'Banco Pacífico Unido'
+  },
+
+  {
+    code: '0105',
+    name: 'Cooperativa Financiera Andes'
+  },
+
+  {
+    code: '0106',
+    name: 'Banco Caribe Mar'
+  },
+
+  {
+    code: '0107',
+    name: 'Banco Agrario del Sur'
+  },
+
+  {
+    code: '0108',
+    name: 'Banco Digital Nube'
+  }
 ] as const;

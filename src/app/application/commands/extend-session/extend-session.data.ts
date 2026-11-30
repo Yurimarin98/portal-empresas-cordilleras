@@ -1,3 +1,3 @@
-export interface ExtendSessionResult {
+export interface ExtendSessionData {
   readonly inactivityRemainingSeconds: number;
 }

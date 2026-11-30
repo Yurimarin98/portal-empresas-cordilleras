@@ -6,10 +6,10 @@ describe('RateLimitExceededError', () => {
       new RateLimitExceededError(60);
 
     expect(
-      error.retryAfterSeconds
+      error.details.retryAfterSeconds
     ).toBe(60);
 
     expect(error.code)
-      .toBe('RATE_LIMIT_EXCEEDED');
+      .toBe('LIMITE_FRECUENCIA_SUPERADO');
   });
 });

@@ -6,8 +6,8 @@ import {
 } from '@angular/core';
 
 import {
-  FormBuilder,
-  ReactiveFormsModule,
+  FormBuilder, FormControl, FormGroup,
+  ReactiveFormsModule, ValidationErrors,
   Validators
 } from '@angular/forms';
 
@@ -40,6 +40,20 @@ import {
   BANK_OPTIONS
 }
   from './bank-options';
+import {DocumentType} from '../../../domain/model/beneficiary-enrollment/types/document-type.type';
+import {AccountType} from '../../../domain/model/beneficiary-enrollment/types/account-type.type';
+
+
+export interface BeneficiaryFormControls {
+  documentType: FormControl<DocumentType>;
+  documentNumber: FormControl<string>;
+  holderName: FormControl<string>;
+  bankCode: FormControl<string>;
+  accountType: FormControl<AccountType>;
+  accountNumber: FormControl<string>;
+  alias: FormControl<string>;
+  dynamicCode: FormControl<string>;
+}
 
 @Component({
   standalone: true,
@@ -67,22 +81,22 @@ export class BeneficiaryEnrollmentPage {
   private readonly destroyRef =
     inject(DestroyRef);
 
-  readonly store =
+  readonly store: BeneficiaryEnrollmentStore =
     inject(
       BeneficiaryEnrollmentStore
     );
 
-  readonly sessionStore =
+  readonly sessionStore: SessionStore =
     inject(SessionStore);
 
   readonly banks =
     BANK_OPTIONS;
 
-  readonly form =
+  readonly form: FormGroup<BeneficiaryFormControls> =
     this.fb.nonNullable.group({
 
       documentType: [
-        'CC'
+        'CC' as DocumentType
       ],
 
       documentNumber: [
@@ -105,7 +119,7 @@ export class BeneficiaryEnrollmentPage {
       ],
 
       accountType: [
-        'SAVINGS'
+        'SAVINGS' as AccountType
       ],
 
       accountNumber: [
@@ -113,7 +127,7 @@ export class BeneficiaryEnrollmentPage {
         [
           Validators.required,
           Validators.pattern(
-            /^\\d{11}$/
+            /^\d{11}$/
           )
         ]
       ],
@@ -132,7 +146,7 @@ export class BeneficiaryEnrollmentPage {
         [
           Validators.required,
           Validators.pattern(
-            /^\\d{6}$/
+            /^\d{6}$/
           )
         ]
       ]

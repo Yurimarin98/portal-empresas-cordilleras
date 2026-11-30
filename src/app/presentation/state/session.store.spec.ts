@@ -1,53 +1,60 @@
-import { fakeAsync, tick }
+import {ComponentFixture, fakeAsync, TestBed, tick}
   from '@angular/core/testing';
 
 import {
   SessionStore
 }
   from './session.store';
+import {EXTEND_SESSION_USE_CASE} from '../../infrastructure/tokens/use-case.tokens';
 
 describe(
   'SessionStore',
   () => {
 
-    let store:
-      SessionStore;
+    let store: SessionStore;
 
-    beforeEach(() => {
+    const useCaseMock = {
+      execute:
+        jest.fn()
+    }
 
-      store =
-        new SessionStore(
-          {
-            execute: jest.fn()
-          } as any
-        );
+    beforeEach(
+      async () => {
+        jest.useFakeTimers();
+        await TestBed.configureTestingModule({
+          providers: [
+            SessionStore,
+            {
+              provide: EXTEND_SESSION_USE_CASE, useValue: useCaseMock
+            }
+          ]
+        }).compileComponents();
 
-    });
+        store =
+          TestBed.inject(
+            SessionStore
+          );
+      }
+    );
 
-    it(
-      'should expire session',
-      fakeAsync(() => {
-
-        tick(301000);
-
+    it('should expire session',  () => {
+        jest.advanceTimersByTime(301_000);
         expect(
           store.expired()
         ).toBeTruthy();
 
-      })
+      }
     );
 
     it(
-      'should warn before timeout',
-      fakeAsync(() => {
-
-        tick(241000);
+      'should warn before timeout', ()=> {
+      jest.advanceTimersByTime(241_000);
 
         expect(
           store.shouldWarn()
         ).toBeTruthy();
 
-      })
+      }
     );
 
   }

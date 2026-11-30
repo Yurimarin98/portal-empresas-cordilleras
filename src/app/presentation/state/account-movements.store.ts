@@ -2,13 +2,13 @@ import {
   Injectable,
   Signal,
   computed,
-  signal
+  signal, inject, DestroyRef
 } from '@angular/core';
 
 import {
   Subject,
   EMPTY,
-  from
+  from, defer, debounceTime
 } from 'rxjs';
 
 import {
@@ -17,16 +17,31 @@ import {
   catchError
 } from 'rxjs/operators';
 
-import { GetAccountMovementsUseCase } from '../../application/queries/get-account-movements/get-account-movements.use-case.port';
+import {
+  GetAccountMovementsUseCase
+} from '../../application/queries/get-account-movements/get-account-movements.use-case.port';
 
-import { GetAccountMovementsQuery } from '../../application/queries/get-account-movements/get-account-movements.query';
+import {GetAccountMovementsQuery} from '../../application/queries/get-account-movements/get-account-movements.query';
 
-import { AccountMovement } from '../../domain/model/account-movement/account-movement.model';
+import {AccountMovement} from '../../domain/model/account-movement/account-movement.model';
 
-import { PresentationErrorMapper } from '../mappers/presentation-error.mapper';
+import {PresentationErrorMapper} from '../mappers/presentation-error.mapper';
+import {GET_ACCOUNT_MOVEMENTS_USE_CASE} from '../../infrastructure/tokens/use-case.tokens';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 
-@Injectable()
+
+@Injectable({
+  providedIn: 'root',
+})
 export class AccountMovementsStore {
+
+  private readonly destroyRef =
+    inject(DestroyRef);
+
+  private readonly useCase =
+    inject<GetAccountMovementsUseCase>(
+      GET_ACCOUNT_MOVEMENTS_USE_CASE,
+    );
 
   private readonly searchRequests$ =
     new Subject<GetAccountMovementsQuery>();
@@ -75,13 +90,19 @@ export class AccountMovementsStore {
   readonly hasResults =
     computed(
       () =>
+        !this.loadingSignal()
+        &&
         this.movements().length > 0
     );
 
   readonly emptyMonth =
     computed(
       () =>
-        this.searchedSignal()
+        !this.loadingSignal()
+        &&
+        !this.searchedSignal()
+        &&
+        !this.errorSignal()
         &&
         this.movements().length === 0
     );
@@ -89,15 +110,14 @@ export class AccountMovementsStore {
   readonly emptySearch =
     computed(
       () =>
+        !this.loadingSignal()
+        &&
         this.searchedSignal()
         &&
         this.movements().length === 0
     );
 
-  constructor(
-    private readonly useCase:
-    GetAccountMovementsUseCase
-  ) {
+  constructor() {
 
     this.connectSearchFlow();
 
@@ -119,7 +139,7 @@ export class AccountMovementsStore {
     this.searchRequests$
 
       .pipe(
-
+        debounceTime(150),
         tap(() => {
 
           this.loadingSignal.set(
@@ -130,15 +150,29 @@ export class AccountMovementsStore {
             null
           );
 
+
+          this.searchedSignal.set(
+            false
+          );
         }),
 
         switchMap(query =>
-          this.useCase
-            .execute(query)
+          defer(() => from(this.useCase
+            .execute(query)))
             .pipe(
-
               tap(result => {
 
+
+                this.loadingSignal.set(
+                  false
+                )
+
+
+                if (query.input.searchText) {
+                  this.searchedSignal.set(
+                    true
+                  );
+                }
                 if (!result.success) {
 
                   this.errorSignal.set(
@@ -162,11 +196,6 @@ export class AccountMovementsStore {
                 this.cursorSignal.set(
                   result.data.nextCursor
                 );
-
-                this.searchedSignal.set(
-                  true
-                );
-
               }),
 
               catchError(() => {
@@ -175,20 +204,12 @@ export class AccountMovementsStore {
 
               })
             )
+        ),
+        takeUntilDestroyed(
+          this.destroyRef,
         )
-
       )
 
-      .subscribe({
-
-        complete: () => {
-
-          this.loadingSignal.set(
-            false
-          );
-
-        }
-
-      });
+      .subscribe();
   }
 }

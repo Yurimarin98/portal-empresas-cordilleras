@@ -15,7 +15,7 @@ export class DocumentNumberValueObject {
 
     switch (type) {
       case 'CC':
-        if (!/^\\d{6,10}$/.test(value)) {
+        if (!/^\d{6,10}$/.test(value)) {
           throw new InvalidEnrollmentDataError(
             'Invalid CC document'
           );
@@ -31,7 +31,7 @@ export class DocumentNumberValueObject {
         break;
 
       case 'NIT':
-        if (!/^\\d{10}$/.test(value)) {
+        if (!/^\d{10}$/.test(value)) {
           throw new InvalidEnrollmentDataError(
             'Invalid NIT document'
           );

@@ -3,6 +3,9 @@ import { GetAccountMovementsQuery } from './get-account-movements.query';
 import { GetAccountMovementsResult } from './get-account-movements.result';
 import { GetAccountMovementsUseCase } from './get-account-movements.use-case.port';
 import { AccountMovementQueryMapper } from '../../mappers/account-movement-query.mapper';
+import {err, ok, Result} from '../../types/result.type';
+import {AppError} from '../../errors/app-error';
+import {AppErrorMapper} from '../../mappers/app-error.mapper';
 
 export class GetAccountMovementsUseCaseImpl
   implements GetAccountMovementsUseCase {
@@ -13,8 +16,8 @@ export class GetAccountMovementsUseCaseImpl
 
   async execute(
     query: GetAccountMovementsQuery
-  ): Promise<GetAccountMovementsResult> {
-
+  ): Promise<Result<GetAccountMovementsResult, AppError>> {
+    try {
     const criteria =
       AccountMovementQueryMapper.toCriteria(
         query.input
@@ -25,10 +28,14 @@ export class GetAccountMovementsUseCaseImpl
         criteria
       );
 
-    return {
+    return ok({
       movements: result.items,
       nextCursor: result.nextCursor,
       total: result.items.length
-    };
+    });
+  } catch (error: unknown) {
+    return err(AppErrorMapper.toAppError(error))
+
+  }
   }
 }

@@ -1,19 +1,21 @@
-import { Injectable } from '@angular/core';
+import {Injectable} from '@angular/core';
 
-import { AccountMovementRepository } from '../../domain/ports/account-movement.repository';
-import { BeneficiaryRepository } from '../../domain/ports/beneficiary.repository';
-import { SessionGateway } from '../../domain/ports/session.gateway';
+import {AccountMovementRepository} from '../../domain/ports/account-movement.repository';
+import {BeneficiaryRepository} from '../../domain/ports/beneficiary.repository';
+import {SessionGateway} from '../../domain/ports/session.gateway';
 
-import { AccountMovement } from '../../domain/model/account-movement/account-movement.model';
-import { BeneficiaryEnrollment } from '../../domain/model/beneficiary-enrollment/beneficiary-enrollment.model';
+import {AccountMovement} from '../../domain/model/account-movement/account-movement.model';
+import {BeneficiaryEnrollment} from '../../domain/model/beneficiary-enrollment/beneficiary-enrollment.model';
 
-import { PagedResult } from '../../domain/types/paged-result.type';
+import {PagedResult} from '../../domain/types/paged-result.type';
 
-import { AccountMovementSearchCriteria } from '../../domain/model/account-movement/types/account-movement-search-criteria.type';
+import {
+  AccountMovementSearchCriteria
+} from '../../domain/model/account-movement/types/account-movement-search-criteria.type';
 
-import { HttpErrorMapper } from '../mappers/http-error.mapper';
+import {HttpErrorMapper} from '../mappers/http-error.mapper';
 
-import { AccountMovementDtoMapper } from '../mappers/account-movement-dto.mapper';
+import {AccountMovementDtoMapper} from '../mappers/account-movement-dto.mapper';
 
 import {
   DEFAULT_SCENARIOS,
@@ -21,10 +23,10 @@ import {
 }
   from './simulated-api-scenarios';
 
+
 @Injectable()
 export class SimulatedBankingApiAdapter
-  implements
-    AccountMovementRepository,
+  implements AccountMovementRepository,
     BeneficiaryRepository,
     SessionGateway {
 
@@ -39,6 +41,24 @@ export class SimulatedBankingApiAdapter
     ...DEFAULT_SCENARIOS
   };
 
+  private readonly movements:
+    AccountMovement[] = [];
+
+  constructor() {
+    this.seedMovements();
+  }
+
+  private seedMovements(): void {
+    const criteria: AccountMovementSearchCriteria = {
+      "accountId": "00012345678",
+      "from": new Date(2026, 10, 1),
+      "to": new Date(2026, 10, 30),
+      "limit": 200
+    }
+
+    this.generateMovements(criteria)
+  }
+
   async findByAccount(
     criteria: AccountMovementSearchCriteria
   ): Promise<PagedResult<AccountMovement>> {
@@ -49,12 +69,8 @@ export class SimulatedBankingApiAdapter
       !!criteria.textFilter
     );
 
-    const movements =
-      this.generateMovements(criteria);
-
     const filtered =
       this.applyFilters(
-        movements,
         criteria
       );
 
@@ -122,7 +138,7 @@ export class SimulatedBankingApiAdapter
     this.removeExpiredCalls(now);
 
     if (
-      this.sessionCalls.length > 60
+      this.sessionCalls.length > 60 || this.scenarios.rateLimitExceeded
     ) {
       throw HttpErrorMapper.toDomain({
         status: 429,
@@ -208,89 +224,159 @@ export class SimulatedBankingApiAdapter
 
   private generateMovements(
     criteria: AccountMovementSearchCriteria
-  ): AccountMovement[] {
+  ): void {
 
-    const movements:
-      AccountMovement[] = [];
+    this.movements.push(
+      AccountMovementDtoMapper.toDomain({
+        "id": "m-000001",
+        "fechaContable": "2026-11-03",
+        "fechaHora": "2026-11-03T13:42:10Z",
+        "descripcion": "PSE CONJUNTO RESIDENCIAL LOS ALMENDROS",
+        "referencia": "700214558930",
+        "naturaleza": "C",
+        "monto": "1250000.00"
+      }));
+
+    this.movements.push(
+      AccountMovementDtoMapper.toDomain({
+        "id": "m-000002",
+        "fechaContable": "2026-11-03",
+        "fechaHora": "2026-11-03T15:05:44Z",
+        "descripcion": "COMISION RECAUDO PSE OCTUBRE",
+        "referencia": "000000004471",
+        "naturaleza": "D",
+        "monto": "384500.00"
+      }));
+
+    this.movements.push(
+      AccountMovementDtoMapper.toDomain({
+        "id": "m-000003",
+        "fechaContable": "2026-11-04",
+        "fechaHora": "2026-11-04T01:12:03Z",
+        "descripcion": "CORRESPONSAL SOACHA",
+        "referencia": "700214559102",
+        "naturaleza": "C",
+        "monto": "86300.00"
+      }));
+
+    this.movements.push(
+      AccountMovementDtoMapper.toDomain({
+        "id": "m-000004",
+        "fechaContable": "2026-11-04",
+        "fechaHora": "2026-11-04T14:20:51Z",
+        "descripcion": "PSE <img src=x onerror=alert(1)> ACUEDUCTO",
+        "referencia": "700214559877",
+        "naturaleza": "C",
+        "monto": "412900.50"
+      }));
+
+    this.movements.push(
+      AccountMovementDtoMapper.toDomain({
+        "id": "m-000005",
+        "fechaContable": "2026-11-05",
+        "fechaHora": "2026-11-05T16:00:00Z",
+        "descripcion": "TRASLADO A CUENTA CORRIENTE 00198877001",
+        "referencia": "000000004502",
+        "naturaleza": "D",
+        "monto": "95000000.00"
+      }));
 
     for (
-      let index = 0;
-      index < 50_000;
+      let
+
+        index = 0;
+
+      index < 59_995;
+
       index++
     ) {
 
-      const credit =
-        Math.random() < 0.92;
+      const
+        credit =
+          Math.random() < 0.92;
 
-      const amount =
-        credit
-          ? (
-            15000 +
-            Math.random() *
-            4785000
-          )
-          : (
-            5000 +
-            Math.random() *
-            350000
+      const
+        monto: string =
+          credit
+            ? (
+              15000 +
+              Math.random() *
+              4785000
+            ).toString()
+            : (
+              5000 +
+              Math.random() *
+              350000
+            ).toString();
+
+      const
+        day =
+          1 +
+          Math.floor(
+            Math.random() * 28
           );
 
-      const day =
-        1 +
-        Math.floor(
-          Math.random() * 28
-        );
+      const
+        fechaContable =
+          new Date(
+            criteria.from.getFullYear(),
+            criteria.from.getMonth(),
+            day
+          );
 
-      const movementDate =
-        new Date(
-          criteria.from.getFullYear(),
-          criteria.from.getMonth(),
-          day
-        );
-
-      let description =
-        credit
-          ? 'TRANSFER RECEIVED'
-          : 'ACCOUNT COMMISSION';
+      let
+        descripcion =
+          credit
+            ? 'TRANSFER RECEIVED'
+            : 'ACCOUNT COMMISSION';
 
       if (
-        credit &&
-        index > 0 &&
-        index % 2000 === 0
+        credit
+
+        &&
+        index
+        >
+        0
+        &&
+        index
+        %
+        2000
+        ===
+        0
       ) {
-        description =
+        descripcion =
           'TRANSFER RECEIVED ★ VIP #SPECIAL';
       }
 
-      movements.push(
+      this.movements.push(
         AccountMovementDtoMapper.toDomain({
           id: crypto.randomUUID(),
 
-          accountingDate:
-            movementDate.toISOString(),
+          fechaContable:
+            fechaContable.toISOString(),
 
-          timestampUtc:
-            movementDate.toISOString(),
+          fechaHora:
+            fechaContable.toISOString(),
 
-          description,
+          descripcion,
 
-          reference:
+          referencia:
             this.generateReference(),
 
-          entryType:
+          naturaleza:
             credit
-              ? 'CREDIT'
-              : 'DEBIT',
+              ? 'C'
+              : 'D',
 
-          amount
+          monto
         })
       );
     }
-
-    return movements;
   }
 
-  private generateReference(): string {
+  private generateReference()
+    :
+    string {
 
     return String(
       Math.floor(
@@ -302,11 +388,13 @@ export class SimulatedBankingApiAdapter
   }
 
   private applyFilters(
-    movements: AccountMovement[],
-    criteria: AccountMovementSearchCriteria
-  ): AccountMovement[] {
+    criteria
+    :
+    AccountMovementSearchCriteria
+  ):
+    AccountMovement[] {
 
-    return movements.filter(
+    return this.movements.filter(
       movement => {
 
         const date =
@@ -329,7 +417,6 @@ export class SimulatedBankingApiAdapter
         ) {
           return true;
         }
-
         const search =
           criteria.textFilter
             .toLowerCase();

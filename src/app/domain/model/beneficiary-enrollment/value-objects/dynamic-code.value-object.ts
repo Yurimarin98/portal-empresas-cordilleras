@@ -11,7 +11,7 @@ export class DynamicCodeValueObject {
     value: string
   ): DynamicCodeValueObject {
 
-    if (!/^\\d{7}$/.test(value)) {
+    if (!/^\d{6}$/.test(value)) {
       throw new InvalidEnrollmentDataError(
         'Dynamic code must contain 6 digits'
       );

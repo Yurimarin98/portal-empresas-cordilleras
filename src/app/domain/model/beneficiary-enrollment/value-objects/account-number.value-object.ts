@@ -11,7 +11,7 @@ export class AccountNumberValueObject {
     value: string
   ): AccountNumberValueObject {
 
-    if (!/^\\d{11}$/.test(value)) {
+    if (!/^\d{11}$/.test(value)) {
       throw new InvalidEnrollmentDataError(
         'Account number must contain 11 digits'
       );

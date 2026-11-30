@@ -72,10 +72,10 @@ export class AccountMovementsPage {
   private readonly destroyRef =
     inject(DestroyRef);
 
-  readonly store =
+  readonly store: AccountMovementsStore =
     inject(AccountMovementsStore);
 
-  readonly sessionStore =
+  readonly sessionStore: SessionStore =
     inject(SessionStore);
 
   readonly searchForm =
@@ -147,7 +147,6 @@ export class AccountMovementsPage {
       )
 
       .subscribe(searchText => {
-
         this.store.search(
           new GetAccountMovementsQuery({
             accountNumber:
